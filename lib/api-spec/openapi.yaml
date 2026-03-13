@@ -1,0 +1,262 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: API specification for controle de alunos de engenharia de produção
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: alunos
+    description: Gerenciamento de alunos
+  - name: registros
+    description: Registros de entrada e saída
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /alunos:
+    get:
+      operationId: listarAlunos
+      tags: [alunos]
+      summary: Lista todos os alunos
+      responses:
+        "200":
+          description: Lista de alunos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Aluno"
+    post:
+      operationId: criarAluno
+      tags: [alunos]
+      summary: Cadastra um novo aluno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriarAlunoInput"
+      responses:
+        "201":
+          description: Aluno criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Aluno"
+
+  /alunos/{id}:
+    delete:
+      operationId: deletarAluno
+      tags: [alunos]
+      summary: Remove um aluno
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Aluno removido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MensagemSucesso"
+
+  /registros:
+    get:
+      operationId: listarRegistros
+      tags: [registros]
+      summary: Lista todos os registros de entrada e saída
+      parameters:
+        - in: query
+          name: alunoId
+          required: false
+          schema:
+            type: integer
+        - in: query
+          name: limite
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lista de registros
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Registro"
+
+  /registros/entrada:
+    post:
+      operationId: registrarEntrada
+      tags: [registros]
+      summary: Registra entrada de um aluno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistroInput"
+      responses:
+        "201":
+          description: Entrada registrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registro"
+
+  /registros/saida:
+    post:
+      operationId: registrarSaida
+      tags: [registros]
+      summary: Registra saída de um aluno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistroInput"
+      responses:
+        "201":
+          description: Saída registrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registro"
+
+  /presentes:
+    get:
+      operationId: listarPresentes
+      tags: [registros]
+      summary: Lista alunos que estão atualmente presentes
+      responses:
+        "200":
+          description: Lista de alunos presentes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AlunoPresente"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Aluno:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        matricula:
+          type: string
+        turma:
+          type: string
+        criadoEm:
+          type: string
+          format: date-time
+      required:
+        - id
+        - nome
+        - matricula
+        - turma
+        - criadoEm
+
+    CriarAlunoInput:
+      type: object
+      properties:
+        nome:
+          type: string
+        matricula:
+          type: string
+        turma:
+          type: string
+      required:
+        - nome
+        - matricula
+        - turma
+
+    Registro:
+      type: object
+      properties:
+        id:
+          type: integer
+        alunoId:
+          type: integer
+        tipo:
+          type: string
+          enum: [entrada, saida]
+        timestamp:
+          type: string
+          format: date-time
+        aluno:
+          $ref: "#/components/schemas/Aluno"
+      required:
+        - id
+        - alunoId
+        - tipo
+        - timestamp
+
+    RegistroInput:
+      type: object
+      properties:
+        alunoId:
+          type: integer
+      required:
+        - alunoId
+
+    AlunoPresente:
+      type: object
+      properties:
+        alunoId:
+          type: integer
+        nome:
+          type: string
+        matricula:
+          type: string
+        turma:
+          type: string
+        entradaEm:
+          type: string
+          format: date-time
+      required:
+        - alunoId
+        - nome
+        - matricula
+        - turma
+        - entradaEm
+
+    MensagemSucesso:
+      type: object
+      properties:
+        mensagem:
+          type: string
+      required:
+        - mensagem
